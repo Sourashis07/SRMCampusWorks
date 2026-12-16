@@ -17,6 +17,11 @@ export const useAuth = () => {
   const signInWithGoogle = async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
+      const email = result.user.email;
+      if (!email.endsWith('@gmail.com')) {
+        await signOut(auth);
+        throw new Error('Only Gmail accounts (@gmail.com) are allowed.');
+      }
       return result.user;
     } catch (error) {
       throw error;

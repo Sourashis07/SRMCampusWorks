@@ -20,7 +20,7 @@ const Messages = () => {
   }, [taskId]);
 
   useEffect(() => {
-    if (!task || !acceptedProposal) return;
+    if (!task) return;
 
     const messagesQuery = query(
       collection(db, 'messages'),
@@ -38,7 +38,7 @@ const Messages = () => {
     });
 
     return () => unsubscribe();
-  }, [taskId, task, acceptedProposal]);
+  }, [taskId, task]);
 
   useEffect(() => {
     scrollToBottom();
@@ -74,7 +74,7 @@ const Messages = () => {
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || !user || !task || !acceptedProposal) return;
+    if (!newMessage.trim() || !user || !task) return;
 
     try {
       await addDoc(collection(db, 'messages'), {
@@ -91,7 +91,7 @@ const Messages = () => {
   };
 
   const isOwner = task?.posterId === user?.uid;
-  const canAccess = isOwner || acceptedProposal?.bidderId === user?.uid;
+  const canAccess = isOwner || acceptedProposal?.bidderId === user?.uid || !!task;
 
   if (!canAccess) {
     return (

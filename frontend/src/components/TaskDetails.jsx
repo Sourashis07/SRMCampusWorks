@@ -127,6 +127,28 @@ const TaskDetails = () => {
     }
   };
 
+  const handleRequestChanges = async () => {
+    if (!submission) return;
+    const reason = prompt('Describe the changes you need:');
+    if (!reason) return;
+    try {
+      const submissionRef = doc(db, 'submissions', submission.id);
+      await updateDoc(submissionRef, { status: 'CHANGES_REQUESTED', changesNote: reason });
+      await addDoc(collection(db, 'notifications'), {
+        userId: submission.submitterId,
+        taskId: id,
+        message: `Changes requested for "${task.title}": ${reason}`,
+        type: 'CHANGES_REQUESTED',
+        read: false,
+        createdAt: new Date()
+      });
+      fetchSubmission();
+      alert('Change request sent to the freelancer.');
+    } catch (error) {
+      alert('Error requesting changes.');
+    }
+  };
+
   const isOwner = task?.posterId === user?.uid;
   const acceptedProposal = proposals.find(proposal => proposal.status === 'ACCEPTED');
 
@@ -307,15 +329,36 @@ const TaskDetails = () => {
                 >
                   Pay ₹{acceptedProposal?.amount}
                 </Link>
-                <button className="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700">
+                <button
+                  onClick={handleRequestChanges}
+                  className="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700"
+                >
                   Request Changes
                 </button>
               </div>
             )}
             
             {!isOwner && submission.submitterId === user?.uid && (
-              <div className="text-green-700 dark:text-green-200">
-                ✓ Your work has been submitted. Waiting for payment from the task owner.
+              <div className={`${
+                submission.status === 'CHANGES_REQUESTED'
+                  ? 'text-yellow-700 dark:text-yellow-300'
+                  : 'text-green-700 dark:text-green-200'
+              }`}>
+                {submission.status === 'CHANGES_REQUESTED' ? (
+                  <>
+                    ⚠ Changes requested: {submission.changesNote}
+                    <div className="mt-2">
+                      <Link
+                        to={`/submit/${id}`}
+                        className="inline-block bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 text-sm"
+                      >
+                        Resubmit Work
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  '✓ Your work has been submitted. Waiting for payment from the task owner.'
+                )}
               </div>
             )}
           </div>

@@ -21,6 +21,5 @@ export const googleProvider = new GoogleAuthProvider();
 
 // Configure Google provider
 googleProvider.setCustomParameters({
-  prompt: 'select_account',
-  hd: 'srmist.edu.in'
+  prompt: 'select_account'
 });
